@@ -1,27 +1,33 @@
 ---
 title: 'Environmental station: from sensors to a Google Sheet'
-teaching: 15
-exercises: 45
+teaching: 30
+exercises: 60
 ---
 
 :::::::::::::::::::::::::::::::::::::: questions
 
-- How do I read air temperature, humidity and light with I2C sensors?
-- How can a board send its readings to an online spreadsheet?
+- How can several sensors share the same two wires?
+- How does a board send its readings to a server on the internet?
+- How can I log data to a Google Sheet, and read instructions back from it?
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
 ::::::::::::::::::::::::::::::::::::: objectives
 
-- Wire two I2C sensors to a board
-- Install the libraries and upload a ready-made sketch
-- Edit the connection settings and log data to a shared Google Sheet
+- Explain how I2C sensors share two wires, each with its own address
+- Wire two I2C sensors and upload a ready-made sketch
+- Build a web request from text and numbers with `String`
+- Explain the roles of client and server
+- Log data to a shared Google Sheet, and describe how to set up your own
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
 ## What we build
 
-A small environmental station with two sensors:
+Until now, our board has talked to sensors on the desk, and with a relay it
+gained an arm to switch real devices. Today it goes **online**.
+
+We build a small environmental station with two sensors:
 
 - **SHT31**: air temperature and air humidity;
 - **BH1750**: light intensity, in lux.
@@ -29,8 +35,9 @@ A small environmental station with two sensors:
 The sketch also calculates the **dew point**: the temperature at which water
 vapour in the air condenses on leaves, glass and electronics.
 
-Both sensors talk to the board through **I2C**: they share the same two data
-wires (SDA and SCL), and each sensor has its own address on that bus.
+Why go online? A microcontroller has very little memory: it cannot keep weeks
+of readings for a time series. And we want to see the data from anywhere. So
+the board sends each reading to a server, which stores it for us.
 
 We work in two steps:
 
@@ -46,6 +53,44 @@ We work in two steps:
 | UNO R4 WiFi | `ENV_BASE` | `R4WiFi_ENV_BASE_google_log` |
 | ESP32-C3 SuperMini | `ENV_BASE` | `ESP32_ENV_BASE_google_log` |
 
+## Two wires, many sensors: I2C
+
+Every sensor needs pins on the board. With one sensor that is fine, but with
+five or ten, the pins run out. In the early 1980s, Philips solved this for the
+chips inside its electronic appliances with **I2C** (Inter-Integrated
+Circuit): all devices share the **same two wires**.
+
+- **SDA** (data): the readings travel on this wire, in both directions.
+- **SCL** (clock): sets the rhythm, so that board and sensor agree on when
+  each bit arrives.
+- Each sensor has its own **address**. The board calls one address, and only
+  that sensor answers, like calling a name in a crowded room. The messages
+  never get mixed up.
+
+| Sensor | Measures | Address | Other address (ADDR pin to VCC) |
+|--------|----------|---------|---------------------------------|
+| SHT31 | air temperature, air humidity | 0x44 | 0x45 |
+| BH1750 | light intensity | 0x23 | 0x5C |
+
+Two identical sensors would have the same address. To use both, change the
+address of one of them with its ADDR pin.
+
+::::::::::::::::::::::::::::::::: callout
+
+### Digital sensors, libraries and cable length
+
+- Both sensors are **digital**: they send a finished number, in °C, % or lux.
+  An analog sensor such as the photoresistor gives a voltage that the board
+  must read and interpret, and that picks up noise more easily.
+- The **Wire** library handles the I2C conversation. The **SHT31** and
+  **BH1750** libraries know the commands of each sensor: that is why reading
+  a sensor takes a single line of code (see [Libraries](libraries.md)).
+- I2C is made for **short cables**: beyond a couple of metres, messages get
+  lost. For longer distances, many commercial sensors use another protocol,
+  **RS485**, or the data goes wireless.
+
+:::::::::::::::::::::::::::::::::::::::::
+
 ## Wiring
 
 Both sensors connect to the **same four wires**.
@@ -56,7 +101,6 @@ The wire colours: **red** = VCC, **black** = GND, **yellow** = SCL,
 **green** = SDA. On an ESP32-C3, use the same colours, with the pins in the
 right-hand column of the table below.
 
-
 | Sensor pin | UNO R3 / R4 Minima / R4 WiFi | ESP32-C3 SuperMini |
 |------------|------------------------------|--------------------|
 | VCC | 5V | 3V3 |
@@ -66,8 +110,13 @@ right-hand column of the table below.
 
 ::::::::::::::::::::::::::::::::: caution
 
-### Two things to watch
+### Three things to watch
 
+- **Read the labels, not the colours.** The order of the pins differs from
+  one module to another: your SHT31 may not have its pins in the same order
+  as in the drawing. Connect SDA to SDA and SCL to SCL. The power pin may be
+  labelled VCC, VIN, 5V or 3V. If your module has a fifth pin (ADDR or INT),
+  leave it unconnected.
 - The ESP32-C3 works at **3.3 V**: power the sensors from **3V3**, and never
   connect 5 V to its pins (see
   [Good electronics practices](good-electronics-practices.md)).
@@ -183,6 +232,22 @@ Dew Point: 16.50°C
 ----------
 ```
 
+::::::::::::::::::::::::::::::::: callout
+
+### The dew point: calculated, not measured
+
+- No sensor measures the dew point here. The function `calculate_dewPoint()`
+  calculates it from temperature and humidity: instead of asking a sensor,
+  the sketch asks a function.
+- It matters in horticulture: when leaves, greenhouse glass or a box of
+  electronics cool down to the dew point, water condenses on them. Wet
+  leaves favour fungal diseases, and water inside a box damages electronics
+  (see [From prototype to product](prototype-to-product.md)).
+- The formula, temperature − (100 − humidity) ÷ 5, is a simple
+  approximation: accurate to about 1 °C when the humidity is above 50 %.
+
+:::::::::::::::::::::::::::::::::::::::::
+
 ::::::::::::::::::::::::::::::::::::: challenge
 
 ## Challenge: breathe on it
@@ -201,21 +266,151 @@ towards 0 lx, while the other values do not change.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
-## Step 2: log your data to a Google Sheet
+### Testing without sensors: dummy values
 
-### How it works
+No sensors with you, or working on the train? You can still test everything
+else (the logic, the printing, the connection to the internet) by letting the
+board **invent** values that pretend to come from sensors. In your copy of
+the sketch, replace the four reading lines in `loop()` (from `sht.read();` to
+`lux = lightMeter.readLightLevel();`) with:
 
-Every second, the board reads the sensors. Every 30 seconds, it builds a web
-address that contains the readings, like this one:
-
-```output
-https://script.google.com/macros/s/.../exec?token=...&student=your_name&light=350.00&temperature=24.50&humidity=60.00
+<!-- nocheck -->
+```C
+  // sht.read();                  // sensors switched off for this test
+  humidity = random(30, 95);      // dummy humidity: 30 to 94 %
+  temperature = random(15, 36);   // dummy temperature: 15 to 35 °C
+  lux = random(0, 100);           // dummy light: 0 to 99 lx
 ```
 
-The board then opens this address, just as a browser would. The address leads
-to a small program (a Google Apps Script) attached to the class spreadsheet,
-which writes the values as a new row. The 30-second wait between submissions
-uses `millis()`, as in [Keeping time with millis()](millis-direction.md).
+`random(a, b)` returns a whole number from `a` up to `b - 1`. The dew point
+line stays as it is: it now works with the dummy values. When the sensors are
+connected, put the original lines back.
+
+## Step 2: log your data to a Google Sheet
+
+### How the board goes online
+
+The board does what your web browser does behind the scenes: it connects to
+the Wi-Fi network, reaches a server on the internet, sends a **request**, and
+reads the **answer**.
+
+See it first with an example that comes with the Wi-Fi library:
+
+- UNO R4 WiFi: **File → Examples → WiFiS3 → WiFiWebClient**
+- ESP32: **File → Examples → HTTPClient → BasicHttpClient**
+
+Enter your network name and password, upload, and open the Serial Monitor:
+it fills with the raw web page sent back by the server. In the UNO R4 WiFi
+example, the board searches Google for "arduino". Change the search word in
+the line `client.println("GET /search?q=arduino HTTP/1.1");`, upload again,
+and the answer changes.
+
+::::::::::::::::::::::::::::::::: callout
+
+### Client and server: a restaurant
+
+- Your board is the **client**: a customer in a restaurant. It does not cook;
+  it places an order, the **request**.
+- The **server** is the waiter. It takes the order to the kitchen, where a
+  program prepares the dish with ingredients from the fridge (the stored
+  data). Then the waiter brings back the dish: the **answer**.
+- One waiter serves many tables: one server answers many boards at the same
+  time.
+
+You can picture a server as a big Arduino that is very good at receiving many
+calls. On the board, a program reads the sensors and sends the data. On the
+server, another program receives the data and does something with it: here,
+it writes a row in the sheet.
+
+:::::::::::::::::::::::::::::::::::::::::
+
+### Building the request with String
+
+The request is a web address with the readings attached. In C, a text is an
+array of characters (`char`), and two arrays cannot simply be added:
+
+<!-- nocheck -->
+```C
+char word1[] = "Station";
+char word2[] = " one";
+// word1 + word2   does not compile: two arrays cannot be added
+```
+
+The Arduino **`String`** object (with a capital S) can do it. With `+` and
+`+=`, you glue together pieces of text and numbers:
+
+```C
+void setup() {
+  Serial.begin(9600);
+
+  String message = "Station ";
+  message += 1;                      // numbers become text...
+  message += ": temperature ";
+  message += 24.5;                   // ...decimals too
+  Serial.println(message);           // Station 1: temperature 24.50
+}
+
+void loop() {
+}
+```
+
+This is exactly what `sendData()` does in the sketches below: it starts from
+the address of the script, and adds the token, your name and the three
+readings, piece by piece. The result is one long address; here it is shown
+with one piece per line, in the order the sketch adds them:
+
+```output
+https://script.google.com/macros/s/.../exec
+?token=...
+&student=your_name
+&light=350.00
+&temperature=24.50
+&humidity=60.00
+```
+
+| Part | Meaning |
+|------|---------|
+| `https://script.google.com/.../exec` | the address of the program on the server |
+| `?` | the parameters start here |
+| `student=your_name` | a parameter: a name, `=`, and its value |
+| `&` | separates two parameters |
+
+A web address cannot contain spaces: that is why your name must not have any.
+
+::::::::::::::::::::::::::::::::: caution
+
+### `String` is convenient, but uses memory
+
+Behind the scenes, `String` keeps creating and resizing arrays, so the
+compiler cannot check in advance how much memory it will need. For short
+messages like ours this is fine: we are not sending entire books through an
+Arduino. But a sketch that builds very long or very many `String`s can run
+out of memory on a small board.
+
+:::::::::::::::::::::::::::::::::::::::::
+
+### A little web vocabulary
+
+- **GET** is the simplest kind of request: the data travels inside the
+  address, readable by anyone who sees it. (A **POST** request carries the
+  data in a separate body.)
+- **https** is encrypted and uses port 443; plain **http** uses port 80. On
+  the ESP32, `WiFiClientSecure` speaks https: for an `http://` address, use
+  `WiFiClient` instead.
+- The **token** is a password for the call: the server accepts only requests
+  that carry the right token.
+- Every answer starts with a **status code**:
+
+| Code | Meaning |
+|------|---------|
+| 200 | OK |
+| 302 | redirect: "the answer is at another address" (Google does this) |
+| 400 | bad request: the address is malformed, often because of a typo |
+| 401, 403 | not allowed: wrong token or key |
+| 404 | not found: wrong address |
+| 429 | too many requests: slow down |
+| 500 and above | a problem on the server |
+| negative number | the board itself could not reach the server (ESP32) |
 
 ### Edit the connection settings
 
@@ -228,8 +423,9 @@ In the block marked `EACH STUDENT TO EDIT THESE`, change:
 | `STUDENT` | your name, **without spaces** (for example `maria_rossi`) |
 | `TOKEN` | only if the instructor gives you a new token |
 
-Keep the quotation marks around each value. A space in your name breaks the
-web address.
+Keep the quotation marks around each value. Leave `INTERVAL_MS` at 30
+seconds or more: with a whole class sending data, more frequent calls
+overload the sheet.
 
 ::::::::::::::::::::::::::::::::: caution
 
@@ -598,6 +794,7 @@ float calculate_dewPoint(float temperature, float rh) {
 ```output
 Connecting to WiFi...
 ...
+
 Connected, IP: 192.168.1.50
 Air temperature: 24.50°C
 Air humidity: 60.00%
@@ -607,8 +804,21 @@ Dew Point: 16.50°C
 Successfully sent data
 ```
 
+The number of dots depends on how long the connection takes.
 "Successfully sent data" appears about once every 30 seconds. Then look for
 your name in the shared sheet.
+
+::::::::::::::::::::::::::::::::: callout
+
+### How this sketch was built
+
+The logging sketch was made the way we recommend working: first make sure
+the sensors work (Step 1), then make sure the board can reach the internet
+(the library example), and only then combine the two into one bigger sketch.
+When you build in small steps and something breaks, you know where to look
+(see [Good coding practices](good-coding-practices.md)).
+
+:::::::::::::::::::::::::::::::::::::::::
 
 ::::::::::::::::::::::::::::::::: callout
 
@@ -625,16 +835,198 @@ with a *redirect* (code 302): "the result is at another address".
 
 :::::::::::::::::::::::::::::::::::::::::
 
+## See your data: charts in the sheet
+
+The sheet is more than a list of numbers:
+
+- **Live chart**: select a column of readings (for example the temperature
+  column, from row 2 to row 1000), then **Insert → Chart → Line chart**. New
+  rows appear in the chart as they arrive: a live dashboard.
+- **Only your data**: **Data → Create a filter**, then filter the student
+  column by your name.
+- **Summaries**: formulas such as `=MAX(...)`, `=MIN(...)` and
+  `=AVERAGE(...)` over a column.
+
+A small competition: who can blow the warmest and most humid air onto the
+SHT31? Watch the chart.
+
+## Make your own logging sheet
+
+The class sheet belongs to the instructor. For your own project, you set up
+your own sheet in about ten minutes, with your Google account.
+
+1. Create a new **Google Sheet**. In the first row, write the column titles,
+   for example: time, student, light, temperature, humidity.
+2. Open **Extensions → Apps Script**. This is a small coding environment,
+   similar to the Arduino IDE, where you write in JavaScript.
+3. Write a function called `doGet(e)`. Google runs it every time a board (or
+   a browser) opens the address of your script. It must:
+   - read the values from the address: `e.parameter.token`,
+     `e.parameter.student`, and so on. The names must match those that the
+     sketch puts in the address;
+   - check that the token is correct;
+   - add a new row to the sheet with the date, the time and the values;
+   - answer with the text `OK`: the ESP32 sketch reports success only when
+     the answer is exactly OK.
+
+   An AI assistant can write this short script for you if you give it these
+   four points. Read it before using it.
+4. Click **Deploy → New deployment**, choose the type **Web app**, set
+   **Execute as: Me** and **Who has access: Anyone**, and click **Deploy**.
+   Google asks you to authorise the script to edit your sheet. Because the
+   script is your own and not verified by Google, a warning appears: open
+   **Advanced** and continue.
+5. Copy the **Web app URL**, which ends in `/exec`. Paste it into
+   `SCRIPT_URL` (ESP32), or split it into `HOST` and `SCRIPT_PATH` (UNO R4
+   WiFi).
+6. Test it first in a browser: paste the address with parameters, such as
+   `.../exec?token=...&student=test&light=1&temperature=2&humidity=3`. You
+   should see `OK`, and a new row in the sheet.
+
+::::::::::::::::::::::::::::::::: caution
+
+### After changing the script
+
+- **Deploy → New deployment** creates a **new** address, so your boards would
+  keep calling the old one. To update the script and keep the address, use
+  **Deploy → Manage deployments**, edit the deployment, and choose
+  **Version: New version**.
+- Anyone who knows the address can call it: the token is the only lock. Use
+  this kind of sheet for sensor data, not for anything confidential.
+
+:::::::::::::::::::::::::::::::::::::::::
+
+## Reading from the sheet: a remote control
+
+Logging sends data **from** the board **to** the sheet. The same path also
+works the other way round. Write `ON` or `OFF` in a cell of the sheet, and let
+the board ask for it regularly, for example every minute:
+
+1. In the script, add a way to **read** instead of write: for example, when
+   the address contains `action=read`, the script answers with the content of
+   the cell, `ON` or `OFF`, instead of adding a row.
+2. In the sketch, read the answer and act on it: if the answer is `ON`,
+   switch the relay on (see [Relays](relays.md)), otherwise switch it off. Ask
+   again at a fixed interval with `millis()`
+   (see [Keeping time with millis()](millis-direction.md)).
+3. On the ESP32, `http.getString()` already gives you the answer. On the
+   UNO R4 WiFi, the answer is behind Google's redirect, so the sketch must
+   follow it with a second request: more work, but possible.
+
+From anywhere in the world, you now switch a pump or a lamp by typing in a
+cell: a quick, cheap and dirty remote control. In the same way, one board can
+log a measurement and another board, somewhere else, can read it and act on
+it: the sensor and the actuator are connected through the internet instead
+of a wire.
+
+::::::::::::::::::::::::::::::::: caution
+
+### What if the internet goes down?
+
+A relay controlled from the internet must have a safe default. Decide what
+the board does when it gets no answer: usually, switch everything **off**
+(see "Plan for failure" in [From prototype to product](prototype-to-product.md)).
+
+:::::::::::::::::::::::::::::::::::::::::
+
+## A thought experiment: the LED matrix game
+
+To understand what happens when many boards talk to one server, imagine a
+game. A server controls a grid of 5 × 5 LEDs, shown on a screen. Each board
+plays by sending requests like the logging sketch, with a few different
+parameters: a key to enter the match, your name, your team, a row, a column
+and a value (1 = on, 0 = off). The rules:
+
+- switch **on** an LED that is off: **+10 points**;
+- ask to switch on an LED that is **already on**: **−10 points**;
+- switch **off** an LED that an opponent switched on: you win points, and
+  they lose some;
+- the score never goes below 0;
+- **one request every 300 ms** at most, per player;
+- a new match has a new key; team members add up their points.
+
+::::::::::::::::::::::::::::::::::::: challenge
+
+## Challenge: think it through
+
+1. Your sketch calls `sendData()` in `loop()`, every second, always with the
+   same row and column. What happens to your score?
+2. Where would you call `sendData()` to play exactly **one** move?
+3. Row and column change from one move to the next. Should they be `const`?
+   How would you give them to `sendData()`?
+4. Why does the server refuse more than one request every 300 ms?
+5. How could your board play **smarter**?
+6. Your board prints `Error (400)`. What do you do first?
+
+:::::::::::::::::::::::: solution
+
+1. The first request earns 10 points. Every repetition asks to switch on an
+   LED that is already on: −10 each time, down to 0. A board that fires the
+   same request in a fast loop can touch many LEDs and still end with
+   **zero** points.
+2. In `setup()`, which runs once. Or in `loop()`, protected by a condition,
+   for example a `bool moveDone` that becomes `true` after the first call.
+3. No: values that change must be **variables** (`int row`, `int column`).
+   Only fixed things, such as the names of the parameters, can be `const`.
+   Pass the values as arguments, `sendData(3, 4, 1)`, as in
+   [Functions](functions.md).
+4. To protect the server. Too many requests from one client slow it down, or
+   block it for everyone; this is how "denial of service" attacks work. Many
+   servers answer `429 Too many requests`.
+5. **Read before you write.** The server can also answer which LEDs are on,
+   and who switched them on. A smart board first asks for the state of the
+   grid, then chooses a free LED or an opponent's LED, never its own. A team
+   can split the grid between its members.
+6. Print the request with `Serial.println(request);`, copy it from the
+   Serial Monitor, and paste it into a browser: you see the server's answer
+   directly. Then check every `=` and `&`: a missing `=` in `&team=1` is
+   enough to break the request. Most programming errors are typos.
+
+:::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::: callout
+
+### From the desk to the field
+
+The breadboard station is a prototype. A field version of the same station
+can look like this:
+
+- the SHT31 in a waterproof housing with a **breathable membrane**: air gets
+  in, water does not;
+- the BH1750 under a small **transparent dome**;
+- a custom **circuit board** that holds an ESP32 in a socket, so that a
+  burnt board can be swapped in seconds;
+- power from a USB phone charger, or a battery with a solar panel.
+
+It looks simple, almost like a toy, but it is the result of a long time of
+prototyping. Once a circuit board is printed, a mistake costs weeks; on a
+breadboard, you swap two jumper wires.
+
+Build or buy? In the course example, a bare SHT31 module cost about 2.50 €
+(in a pack of five), while the same sensor in a ready-made housing cost
+20–30 €. Ready-made sensors are convenient, but read their technical sheets:
+many use RS485 instead of I2C. See [From prototype to product](prototype-to-product.md).
+
+:::::::::::::::::::::::::::::::::::::::::
+
 ## Troubleshooting
+
+A first habit for every connection problem: in your copy of the sketch,
+print the request just before it is sent (`Serial.println(request);`), and
+paste it into a browser. You see the server's answer directly.
 
 | What you see | What to check |
 |--------------|---------------|
 | Nothing at all in the Serial Monitor (ESP32-C3) | **Tools → USB CDC On Boot → Enabled**, then upload again |
 | Strange characters | Serial Monitor speed: 9600 baud |
-| `-45.00°C` and `0.00%` | the SHT31 does not answer: check VCC, GND, and that SDA and SCL are not swapped |
+| `-45.00°C`, `0.00%` and a dew point of `-65.00°C` | the SHT31 does not answer, and these are the library's empty values (−45 − 100 ÷ 5 = −65). Check VCC, GND, and that SDA and SCL are not swapped. In the course, a participant had exactly these values: the power wire was on the wrong pin of the module. |
 | Light intensity `-1.00` or `-2.00` | the BH1750 does not answer: same checks |
 | "Connecting to WiFi" and dots that never stop | network name and password (capitals count); the network must be 2.4 GHz |
 | The same, on an ESP32-C3 SuperMini, with the right password | add the line `WiFi.setTxPower(WIFI_POWER_8_5dBm);` just below `WiFi.begin(WIFI_SSID, WIFI_PASS);`: it lowers the radio power, which fixes many of these boards |
+| `Error (-1): connection to server failed` (UNO R4 WiFi) | update the Wi-Fi firmware: **Tools → Firmware Updater**, select the board, install the update, then upload the sketch again |
+| No connection to an `http://` address (ESP32) | `WiFiClientSecure` only speaks https: use `WiFiClient` |
 | `Error (-1): WiFi not connected` | the connection dropped: press the reset button |
 | `Error (200): ...` followed by a message (ESP32) | the script refused the data: check `TOKEN` and `STUDENT` |
 | Success, but no row in the sheet (UNO R4 WiFi) | check `TOKEN` and `STUDENT` |
@@ -649,9 +1041,12 @@ token in the Apps Script after the session.
 
 ::::::::::::::::::::::::::::::::::::: keypoints
 
-- Several I2C sensors can share the same two data wires, each with its own address.
+- Several I2C sensors share the same two wires (SDA and SCL); the board calls each one by its address.
+- Read the pin labels on your module, not the wire colours in a drawing.
 - Install the exact libraries the sketch names: libraries for the same sensor can use different commands.
-- To log data online, a board builds a web address containing its readings and opens it, just like a browser.
-- Edit only the marked lines: Wi-Fi name, password and your name without spaces.
+- Dummy values from `random()` let you test a sketch without sensors.
+- A board online is a client: it sends a request, such as a web address with its readings, and a server answers.
+- `String` glues text and numbers into a request; print the request to find typos.
+- A Google Sheet with an Apps Script can log data from boards, and send instructions back to them.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
