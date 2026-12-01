@@ -75,6 +75,7 @@ episodes:
    - relays.md
    - libraries.md
    - environmental-station.md
+   - Local-Server-Rasberry-Pi.md
    
 # - intro-iot-oss-arduino.Rmd
 #- using-sensors.Rmd
