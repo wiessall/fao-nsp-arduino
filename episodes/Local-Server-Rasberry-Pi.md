@@ -36,8 +36,6 @@ to it, and on the server we decide what happens next: store the data, draw
 charts, switch a fan, or reach an online service.
 
 
-:::::::::::::::::::::::::::::::::::::::::
-
 ## Microcontroller or microcomputer?
 
 The Arduino and the ESP32 are **microcontrollers**: one chip that runs one
@@ -251,6 +249,7 @@ Please comment here.
 Connect your environmental station to the Pi. In Node-RED, build a flow that
 receives its readings and shows them in a `debug` node. Then add a dashboard
 with a gauge for the temperature and a chart for the humidity.
+::::::::::::::::::::::::::::::::::::::::::::::::
 
 :::::::::::::::::::::::: solution
 
@@ -262,7 +261,6 @@ input to see the raw message.
 
 :::::::::::::::::::::::::::::::::
 
-::::::::::::::::::::::::::::::::::::::::::::::::
 
 ::::::::::::::::::::::::::::::::::::: challenge
 
@@ -276,6 +274,7 @@ Build a flow that reacts to your station:
 
 What happens when the temperature hovers around 28 °C? How would you avoid
 the fan switching on and off every few seconds?
+::::::::::::::::::::::::::::::::::::::::::::::::
 
 :::::::::::::::::::::::: solution
 
@@ -290,7 +289,6 @@ between, send nothing: the fan keeps its state.
 
 :::::::::::::::::::::::::::::::::
 
-::::::::::::::::::::::::::::::::::::::::::::::::
 
 ## Exercise 3: closing the circle
 
