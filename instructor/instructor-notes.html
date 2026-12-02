@@ -337,6 +337,18 @@
 </div>
 <!--/div.accordion-flush-->
 
+<div class="accordion accordion-flush" id="accordionFlush10">
+  <div class="accordion-item">
+    <div class="accordion-header" id="flush-heading10">
+        <a href="Local-Server-Rasberry-Pi.html">9. Rasberry Pi: a server of our own</a>
+    </div>
+<!--/div.accordion-header-->
+
+  </div>
+<!--/div.accordion-item-->
+</div>
+<!--/div.accordion-flush-->
+
                 </div>
               </div>
             </div>
@@ -461,6 +473,57 @@ View”</p>
 script address and the token of the day are both public on this page:
 change the token in the Apps Script after the session.</p>
 <hr>
+<br></section><section id="Local-Server-Rasberry-Pi"><h2 class="section-heading"><a href="Local-Server-Rasberry-Pi.html">Rasberry Pi: a server of our own</a></h2>
+<hr class="half-width">
+<h3 id="Local-Server-Rasberry-Pi-headingInstructor1">
+<a href="Local-Server-Rasberry-Pi.html#headingInstructor1">Open question for the teaching team: HTTP first, or straight to MQTT?</a><a class="anchor" aria-label="anchor" href="#Local-Server-Rasberry-Pi-headingInstructor1"></a>
+</h3>
+<p>How should the environmental stations send their data to the Pi?</p>
+<ul>
+<li>
+<strong>Option A, HTTP first.</strong> Node-RED receives the same
+kind of request as the Google Script, with an <code>http in</code> node
+and an <code>http response</code> node. The sketch stays almost the
+same: a new address (the Pi’s IP address, port 1880, a path such as
+<code>/station</code>), and a plain client instead of a secure one
+(<code>WiFiClient</code> instead of <code>WiFiClientSecure</code> on the
+ESP32, or instead of <code>WiFiSSLClient</code> on the UNO R4 WiFi).
+Close to what participants already know.</li>
+<li>
+<strong>Option B, straight to MQTT.</strong> The sketch publishes to
+Mosquitto with an MQTT library (for example ArduinoMqttClient or
+PubSubClient). It takes a few more lines and a new library, but it is
+the standard way in IoT and it makes the broker part of the picture from
+the start.</li>
+<li>
+<strong>Option C, both</strong>: HTTP in the first half, MQTT in the
+second.</li>
+</ul>
+<p>Please comment here.</p>
+<hr>
+<br><h3 id="Local-Server-Rasberry-Pi-headingInstructor2">
+<a href="Local-Server-Rasberry-Pi.html#headingInstructor2">Open question for the teaching team: the actuator board</a><a class="anchor" aria-label="anchor" href="#Local-Server-Rasberry-Pi-headingInstructor2"></a>
+</h3>
+<p>The plan is one board with <strong>four outputs</strong> (for example
+coloured LEDs, a fan, a small pump), driven by Node-RED flows, ideally
+without changing its Arduino code. Still to decide:</p>
+<ul>
+<li>one shared board in the room, or each participant’s board also
+listening for commands?</li>
+<li>which four outputs?</li>
+<li>does the board receive commands by MQTT (it subscribes to topics
+such as <code>farm/actuator/fan</code>) or by HTTP?</li>
+</ul>
+<p>Please comment here.</p>
+<hr>
+<br><h3 id="Local-Server-Rasberry-Pi-headingInstructor3">
+<a href="Local-Server-Rasberry-Pi.html#headingInstructor3">Open question for the teaching team: which AI service, whose key?</a><a class="anchor" aria-label="anchor" href="#Local-Server-Rasberry-Pi-headingInstructor3"></a>
+</h3>
+<p>Which AI service do we call from Node-RED, and with whose API key?
+Options: an online service with one class key kept on the Pi (never in
+the participants’ sketches), or a demonstration by the instructor only.
+Please comment here.</p>
+<hr>
 <br></section></section>
 </div>
     </main>
@@ -511,8 +574,8 @@ change the token in the Apps Script after the session.</p>
   "url": "https://carpentries.github.io/workbench-template-md/instructor/instructor-notes.html",
   "identifier": "https://carpentries.github.io/workbench-template-md/instructor/instructor-notes.html",
   "dateCreated": "2026-10-02",
-  "dateModified": "2026-11-30",
-  "datePublished": "2026-11-30"
+  "dateModified": "2026-12-02",
+  "datePublished": "2026-12-02"
 }
 
   </script><script>
