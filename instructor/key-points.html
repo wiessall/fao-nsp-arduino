@@ -340,7 +340,7 @@
 <div class="accordion accordion-flush" id="accordionFlush10">
   <div class="accordion-item">
     <div class="accordion-header" id="flush-heading10">
-        <a href="Local-Server-Rasberry-Pi.html">9. Rasberry Pi: a server of our own</a>
+        <a href="Local-Server-Raspberry-Pi.html">9. Raspberry Pi: a server of our own</a>
     </div>
 <!--/div.accordion-header-->
 
@@ -511,7 +511,7 @@ address with its readings, and a server answers.</li>
 request to find typos.</li>
 <li>A Google Sheet with an Apps Script can log data from boards, and
 send instructions back to them.</li>
-</ul></section><section id="Local-Server-Rasberry-Pi"><h2 class="section-heading"><a href="Local-Server-Rasberry-Pi.html">Rasberry Pi: a server of our own</a></h2>
+</ul></section><section id="Local-Server-Raspberry-Pi"><h2 class="section-heading"><a href="Local-Server-Raspberry-Pi.html">Raspberry Pi: a server of our own</a></h2>
 <hr class="half-width">
 <ul>
 <li>A microcontroller runs one program, starts at once and uses little
@@ -521,12 +521,15 @@ at the price of more complexity.</li>
 edge, a microcomputer collects, stores and decides in the middle.</li>
 <li>A local server keeps working without internet; the cloud is easier
 to maintain and reach. Often the answer is both.</li>
+<li>Without internet in the field, nodes can still reach a local hub by
+radio (LoRa) or through a community network; the hub can then go online,
+use a satellite, or stay fully local.</li>
 <li>Every IoT system has the same actors: clients, a server, often a
 broker, external services, actuators and a dashboard.</li>
 <li>With MQTT, boards publish to topics on a broker, and anyone can
 subscribe, without changing the boards.</li>
-<li>Node-RED builds the server logic by wiring nodes: “when this
-arrives, check that, then do this”.</li>
+<li>A server typically runs two flows: one collects and shows the data,
+the other watches it and reacts, here warning every field at once.</li>
 <li>Online services such as Open-Meteo extend what the server knows; for
 decisions that switch real devices, prefer transparent rules and keep
 safety limits.</li>
@@ -557,7 +560,7 @@ safety limits.</li>
         <p>Materials licensed under <a href="LICENSE.html">CC-BY 4.0</a> by the authors</p>
 
         <p>Template licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" class="external-link">CC-BY 4.0</a> by <a href="https://carpentries.org/" class="external-link">The Carpentries</a></p>
-        <p>Built with <a href="https://github.com/carpentries/sandpaper/tree/" class="external-link">sandpaper (0.21.2)</a>, <a href="https://github.com/carpentries/pegboard/tree/" class="external-link">pegboard (0.8.0)</a>, and <a href="https://github.com/carpentries/varnish/tree/" class="external-link">varnish (1.1.4)</a></p>
+        <p>Built with <a href="https://github.com/carpentries/sandpaper/tree/" class="external-link">sandpaper (0.21.3)</a>, <a href="https://github.com/carpentries/pegboard/tree/" class="external-link">pegboard (0.8.0)</a>, and <a href="https://github.com/carpentries/varnish/tree/" class="external-link">varnish (1.1.4)</a></p>
 		</div>
 		</footer>
 </div> <!-- / div.container -->
@@ -580,8 +583,8 @@ safety limits.</li>
   "url": "https://carpentries.github.io/workbench-template-md/instructor/key-points.html",
   "identifier": "https://carpentries.github.io/workbench-template-md/instructor/key-points.html",
   "dateCreated": "2026-10-02",
-  "dateModified": "2026-12-08",
-  "datePublished": "2026-12-08"
+  "dateModified": "2026-12-11",
+  "datePublished": "2026-12-11"
 }
 
   </script><script>
