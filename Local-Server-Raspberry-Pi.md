@@ -46,7 +46,7 @@ of our own.
 The Arduino and the ESP32 are **microcontrollers**: one chip that runs one
 program, your sketch, over and over. The Raspberry Pi is a
 **microcomputer**: a complete computer of small size, with an
-operating system (Linux) that runs many programs at the same time.
+operating system that runs many programs at the same time.
 
 | | Arduino, ESP32 (microcontroller) | Raspberry Pi (microcomputer) |
 |---|---|---|
@@ -59,7 +59,6 @@ operating system (Linux) that runs many programs at the same time.
 | **Language** | C/C++ (Arduino) | almost any; Python is the most common |
 | **Storage** | kilobytes to a few megabytes | gigabytes: databases, photos, logs |
 | **Role in a network** | client: sends and receives small messages | can be a server: broker, flows, database, dashboard |
-| **Screen, camera** | not really | HDMI, camera port, USB |
 
 The Raspberry Pi also has pins to connect sensors and LEDs directly, like an
 Arduino. You program them in **Python**. For people who already program, this
@@ -68,7 +67,7 @@ image processing or AI run on the Pi too.
 
 The price of all this power is **complexity**. An operating system needs
 updates, security patches and passwords; a memory card wears out; a sudden
-power cut can corrupt it. For a battery-powered node in the middle of a field,
+power cut can corrupt it. For a battery-powered weather station in the middle of a field,
 or for a simple task such as "start the pump when the soil is dry", a
 microcontroller is simpler, cheaper, more frugal and more robust.
 
@@ -77,11 +76,11 @@ microcontroller is simpler, cheaper, more frugal and more robust.
 | | Microcontroller | Microcomputer |
 |---|---|---|
 | **In general** | thermostat, washing machine, remote control, fitness band, sensor node | home server, media centre, information screen, robot "brain" with a camera |
-| **In agriculture** | battery soil-moisture node in a field; pump or valve controller; frost alarm; scale under a beehive | greenhouse gateway that collects data from many nodes; local database and dashboard; camera that recognises animals or insects with a small AI model, on site and without internet; irrigation logic that uses weather forecasts |
+| **In agriculture** | battery soil-moisture sensor in a field; pump or valve controller; frost alarm; scale under a beehive | greenhouse gateway that collects data from many nodes; local database and dashboard; camera that recognises animals or insects with a small AI model, on site and without internet; irrigation logic that uses weather forecasts |
 
 In practice the two **work together**: microcontrollers at the edge, where
 something must be measured or switched, and a microcomputer in the middle,
-where data is collected, stored and turned into decisions. A typical
+where data is collected, stored and turned into decisions. A technological
 greenhouse: all sensors report to a Raspberry Pi, which also drives ESP32
 boards controlling, for example, the peristaltic pumps of the nutrient
 solution and the switches of the grow lights. All the logic runs as
@@ -129,9 +128,9 @@ kilometres in open country, on a battery that lasts months. All the nodes send
 to one central hub: a Raspberry Pi. From there, three architectures are
 possible:
 
-1. **Hub with internet.** The Pi has a connection (cable, mobile router) and
+1. **Hub with internet.** The Pi has a internet connection and
    sends the data to an online application.
-2. **Hub with a satellite.** There is no internet, but a satellite passes
+2. **Hub with a satellite.** There is no internet, but a LoRa satellite passes
    overhead a few times a day. The hub sends its data when the satellite is
    in view, and the satellite operator delivers it to the online server. This
    is a paid service. To save battery, devices can sleep and wake up only for
@@ -144,7 +143,7 @@ A related idea is the **community network**: neighbours build and share their
 own Wi-Fi network. With directional antennas, point-to-point links cover
 several kilometres; with open-source router software such as OpenWrt, many
 routers form a **mesh**, in which every router relays the traffic of the
-others. Ninux, in Italy, is one example of such a network.
+others. Similar can also be done with LoRa. 
 
 The same actors appear in all of these: a client, a server, perhaps an
 external service, and an action. Only the roads between them change.
@@ -202,14 +201,13 @@ For our application we chose **DietPi**, mainly for three reasons:
 
 The Pi arrives in class already set up, with Mosquitto, Node-RED and the
 Node-RED Dashboard installed: configuring Linux is not the goal of this
-course. If you want to set one up at home, see the links at the end of this
-page.
+course. If you want to set one up at home, feel free to browse the internet for tutorials. 
 
 ## MQTT: a notice board for machines
 
 With the Google Sheet, each board called one server and waited for its
 answer. With many boards and many listeners (a database, a dashboard,
-actuators), it is easier to use a **broker**, similar to a notice board in
+actuators), it is easier to use a **broker**, similar to a Post-It board in
 the village square.
 
 - A board **publishes** a message under a heading, the **topic**: for example
@@ -253,7 +251,7 @@ the server, in one place.
 
 **Node-RED** runs on the Pi and opens in any browser on the same network, at
 the address of the Pi followed by `:1880`, for example
-`http://192.168.1.20:1880`. Each service on a computer listens on its own
+`http://0X0:1880`. Each service on a computer listens on its own
 "door", the **port**: web pages usually use port 80, Node-RED uses 1880, and
 the Mosquitto broker uses 1883.
 
@@ -351,7 +349,7 @@ Build the reaction flow:
 Then test it: one person warms their sensor. What happens in the room?
 
 The shared fan sits on the relay of one station. To switch a **bigger
-device**, such as a real fan, a heater or a pump, a certified **smart plug**
+device**, such as a real fan, a heater or a pump, a **smart plug**
 with MQTT can listen instead: nobody touches mains voltage. Its topic is
 different from `farm/fan`, so Node-RED translates: one `mqtt in`, one
 `change`, one `mqtt out`.
@@ -414,7 +412,7 @@ listens to `farm/status/+` as well, and ignores the fields that are offline.
 "It's too hot, so I switch on my fan": a single microcontroller can do that
 alone, with no server. So why bother?
 
-- The thresholds now live in **one place**, the single source of truth.
+- The thresholds now live in **one place**, the "single source of truth".
   What is easier to change: one flow, or twenty sketches?
 - What happens to the farm when the Pi is switched off? Is a central server
   also a single point of failure? What would you keep on the boards, just in
@@ -445,7 +443,7 @@ reason for a layer above the microcontrollers.
 
 ### A real database
 
-Our memory keeps only the latest reading of each field. A farm also wants
+In our current setup, our memory keeps only the latest reading of each field. A farm also wants
 the **past**: how warm was the greenhouse last night, how much light did
 the plants get this month? For that, every reading goes into a
 **time-series database**, made for values with a time stamp, such as
@@ -467,7 +465,7 @@ service**: the client sends, the server asks for help, and an actuator acts.
 1. Test the forecast in your browser first. **Open-Meteo** is free for
    non-commercial use and needs no key:
    `https://api.open-meteo.com/v1/forecast?latitude=41.88&longitude=12.49&daily=precipitation_sum,et0_fao_evapotranspiration,temperature_2m_min&timezone=auto`
-   (change the latitude and longitude to your place).
+(Try changing the latitude and longitude to a colder region)
 2. In Node-RED, an `inject` node fires once an hour, and an `http request`
    node calls the same address, with the output set to "a parsed JSON
    object".
@@ -521,6 +519,8 @@ session.
 ::::::::::::::::::::::::::::::::::::: challenge
 
 ## Exercise 4: your own flow (if time allows)
+
+Start with: Instructor presenting a multitude of different Node-RED  flows applied to agriculture. 
 
 Pick a problem from your own work, and design a flow for it.
 
@@ -592,9 +592,6 @@ Pick a problem from your own work, and design a flow for it.
 - MQTT: [mqtt.org](https://mqtt.org/), and the Mosquitto broker:
   [mosquitto.org](https://mosquitto.org/)
 - LoRa and LoRaWAN: [The Things Network documentation](https://www.thethingsnetwork.org/docs/lorawan/)
-- OpenWrt, open-source router software: [openwrt.org](https://openwrt.org/)
-- FAO Irrigation and Drainage Paper 56, *Crop evapotranspiration*:
-  [online edition](https://www.fao.org/3/X0490E/x0490e00.htm)
 
 ::::::::::::::::::::::::::::::::::::: keypoints
 
