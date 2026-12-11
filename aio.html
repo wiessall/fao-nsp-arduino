@@ -647,7 +647,7 @@ might not necessarily be connected to The Internet.</p>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution1" aria-expanded="false" aria-controls="collapseSolution1">
   <h4 class="accordion-header" id="headingSolution1"> Answers </h4>
 </button>
-<div id="collapseSolution1" class="accordion-collapse collapse" data-bs-parent="#accordionSolution1" aria-labelledby="headingSolution1">
+<div id="collapseSolution1" class="accordion-collapse collapse" aria-labelledby="headingSolution1" data-bs-parent="#accordionSolution1">
 <div class="accordion-body">
 <ul>
 <li>
@@ -762,7 +762,7 @@ do you think would be part of the Internet of Things?</p>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution2" aria-expanded="false" aria-controls="collapseSolution2">
   <h4 class="accordion-header" id="headingSolution2"> Discussion points </h4>
 </button>
-<div id="collapseSolution2" class="accordion-collapse collapse" data-bs-parent="#accordionSolution2" aria-labelledby="headingSolution2">
+<div id="collapseSolution2" class="accordion-collapse collapse" aria-labelledby="headingSolution2" data-bs-parent="#accordionSolution2">
 <div class="accordion-body">
 <ol style="list-style-type: decimal">
 <li>
@@ -848,7 +848,7 @@ for.</p>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution3" aria-expanded="false" aria-controls="collapseSolution3">
   <h4 class="accordion-header" id="headingSolution3"> Example answer </h4>
 </button>
-<div id="collapseSolution3" class="accordion-collapse collapse" data-bs-parent="#accordionSolution3" aria-labelledby="headingSolution3">
+<div id="collapseSolution3" class="accordion-collapse collapse" aria-labelledby="headingSolution3" data-bs-parent="#accordionSolution3">
 <div class="accordion-body">
 <p>Greenhouse tomatoes: measure <strong>air humidity</strong> at canopy
 level. Long periods of high humidity favour fungal diseases. An alert
@@ -1176,7 +1176,7 @@ V. Which kind of pin do you connect it to?</p>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution1" aria-expanded="false" aria-controls="collapseSolution1">
   <h4 class="accordion-header" id="headingSolution1"> Answer </h4>
 </button>
-<div id="collapseSolution1" class="accordion-collapse collapse" aria-labelledby="headingSolution1" data-bs-parent="#accordionSolution1">
+<div id="collapseSolution1" class="accordion-collapse collapse" data-bs-parent="#accordionSolution1" aria-labelledby="headingSolution1">
 <div class="accordion-body">
 <p>An <strong>analog</strong> pin (A0–A5): it can read the whole range
 of voltages. A digital pin would only see 0 or 1.</p>
@@ -1999,7 +1999,7 @@ should happen if the Arduino stops working.</p>
   Discussion
   </h4>
 </button>
-<div id="collapseSolution1" class="accordion-collapse collapse" data-bs-parent="#accordionSolution1" aria-labelledby="headingSolution1">
+<div id="collapseSolution1" class="accordion-collapse collapse" aria-labelledby="headingSolution1" data-bs-parent="#accordionSolution1">
 <div class="accordion-body">
 <ol style="list-style-type: decimal">
 <li>
@@ -2135,7 +2135,7 @@ motor do?</li>
   Answers
   </h4>
 </button>
-<div id="collapseSolution2" class="accordion-collapse collapse" data-bs-parent="#accordionSolution2" aria-labelledby="headingSolution2">
+<div id="collapseSolution2" class="accordion-collapse collapse" aria-labelledby="headingSolution2" data-bs-parent="#accordionSolution2">
 <div class="accordion-body">
 <ol style="list-style-type: decimal">
 <li>The relay clicks every two seconds and its LED (if it has one) turns
@@ -2462,7 +2462,7 @@ Monitor?</p>
   If it does not work
   </h4>
 </button>
-<div id="collapseSolution1" class="accordion-collapse collapse" data-bs-parent="#accordionSolution1" aria-labelledby="headingSolution1">
+<div id="collapseSolution1" class="accordion-collapse collapse" aria-labelledby="headingSolution1" data-bs-parent="#accordionSolution1">
 <div class="accordion-body">
 <ul>
 <li>Check the wiring against the labels on your sensor and the pin
@@ -2498,7 +2498,7 @@ heater directly to the board!</p>
   One possible solution
   </h4>
 </button>
-<div id="collapseSolution2" class="accordion-collapse collapse" data-bs-parent="#accordionSolution2" aria-labelledby="headingSolution2">
+<div id="collapseSolution2" class="accordion-collapse collapse" aria-labelledby="headingSolution2" data-bs-parent="#accordionSolution2">
 <div class="accordion-body">
 <div class="codewrapper sourceCode" id="cb3">
 <h3 class="code-label">C<i aria-hidden="true" data-feather="chevron-left"></i><i aria-hidden="true" data-feather="chevron-right"></i>
@@ -4092,8 +4092,7 @@ why to do it locally</strong>, on a computer of our own.</p>
 <p>The Arduino and the ESP32 are <strong>microcontrollers</strong>: one
 chip that runs one program, your sketch, over and over. The Raspberry Pi
 is a <strong>microcomputer</strong>: a complete computer of small size,
-with an operating system (Linux) that runs many programs at the same
-time.</p>
+with an operating system that runs many programs at the same time.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -4153,11 +4152,6 @@ power</td>
 <td>client: sends and receives small messages</td>
 <td>can be a server: broker, flows, database, dashboard</td>
 </tr>
-<tr>
-<td><strong>Screen, camera</strong></td>
-<td>not really</td>
-<td>HDMI, camera port, USB</td>
-</tr>
 </tbody>
 </table>
 <p>The Raspberry Pi also has pins to connect sensors and LEDs directly,
@@ -4168,9 +4162,9 @@ too.</p>
 <p>The price of all this power is <strong>complexity</strong>. An
 operating system needs updates, security patches and passwords; a memory
 card wears out; a sudden power cut can corrupt it. For a battery-powered
-node in the middle of a field, or for a simple task such as “start the
-pump when the soil is dry”, a microcontroller is simpler, cheaper, more
-frugal and more robust.</p>
+weather station in the middle of a field, or for a simple task such as
+“start the pump when the soil is dry”, a microcontroller is simpler,
+cheaper, more frugal and more robust.</p>
 <div class="section level3">
 <h3 id="use-cases">Use cases<a class="anchor" aria-label="anchor" href="#use-cases"></a>
 </h3>
@@ -4195,7 +4189,7 @@ camera</td>
 </tr>
 <tr>
 <td><strong>In agriculture</strong></td>
-<td>battery soil-moisture node in a field; pump or valve controller;
+<td>battery soil-moisture sensor in a field; pump or valve controller;
 frost alarm; scale under a beehive</td>
 <td>greenhouse gateway that collects data from many nodes; local
 database and dashboard; camera that recognises animals or insects with a
@@ -4207,10 +4201,10 @@ weather forecasts</td>
 <p>In practice the two <strong>work together</strong>: microcontrollers
 at the edge, where something must be measured or switched, and a
 microcomputer in the middle, where data is collected, stored and turned
-into decisions. A typical greenhouse: all sensors report to a Raspberry
-Pi, which also drives ESP32 boards controlling, for example, the
-peristaltic pumps of the nutrient solution and the switches of the grow
-lights. All the logic runs as Node-RED flows on the Pi.</p>
+into decisions. A technological greenhouse: all sensors report to a
+Raspberry Pi, which also drives ESP32 boards controlling, for example,
+the peristaltic pumps of the nutrient solution and the switches of the
+grow lights. All the logic runs as Node-RED flows on the Pi.</p>
 </div>
 </section><section><h2 class="section-heading" id="local-or-cloud">Local or cloud?<a class="anchor" aria-label="anchor" href="#local-or-cloud"></a>
 </h2>
@@ -4295,13 +4289,13 @@ nodes send to one central hub: a Raspberry Pi. From there, three
 architectures are possible:</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Hub with internet.</strong> The Pi has a connection (cable,
-mobile router) and sends the data to an online application.</li>
+<strong>Hub with internet.</strong> The Pi has a internet connection
+and sends the data to an online application.</li>
 <li>
 <strong>Hub with a satellite.</strong> There is no internet, but a
-satellite passes overhead a few times a day. The hub sends its data when
-the satellite is in view, and the satellite operator delivers it to the
-online server. This is a paid service. To save battery, devices can
+LoRa satellite passes overhead a few times a day. The hub sends its data
+when the satellite is in view, and the satellite operator delivers it to
+the online server. This is a paid service. To save battery, devices can
 sleep and wake up only for the pass: prediction services such as N2YO
 calculate when it happens.</li>
 <li>
@@ -4314,8 +4308,8 @@ network.</li>
 build and share their own Wi-Fi network. With directional antennas,
 point-to-point links cover several kilometres; with open-source router
 software such as OpenWrt, many routers form a <strong>mesh</strong>, in
-which every router relays the traffic of the others. Ninux, in Italy, is
-one example of such a network.</p>
+which every router relays the traffic of the others. Similar can also be
+done with LoRa.</p>
 <p>The same actors appear in all of these: a client, a server, perhaps
 an external service, and an action. Only the roads between them
 change.</p>
@@ -4382,15 +4376,15 @@ a keyboard.</li>
 </ol>
 <p>The Pi arrives in class already set up, with Mosquitto, Node-RED and
 the Node-RED Dashboard installed: configuring Linux is not the goal of
-this course. If you want to set one up at home, see the links at the end
-of this page.</p>
+this course. If you want to set one up at home, feel free to browse the
+internet for tutorials.</p>
 </section><section><h2 class="section-heading" id="mqtt-a-notice-board-for-machines">MQTT: a notice board for machines<a class="anchor" aria-label="anchor" href="#mqtt-a-notice-board-for-machines"></a>
 </h2>
 <hr class="half-width">
 <p>With the Google Sheet, each board called one server and waited for
 its answer. With many boards and many listeners (a database, a
 dashboard, actuators), it is easier to use a <strong>broker</strong>,
-similar to a notice board in the village square.</p>
+similar to a Post-It board in the village square.</p>
 <ul>
 <li>A board <strong>publishes</strong> a message under a heading, the
 <strong>topic</strong>: for example <code>farm/field/Anna</code>.</li>
@@ -4478,8 +4472,8 @@ decide anything: the decisions live on the server, in one place.</p>
 <hr class="half-width">
 <p><strong>Node-RED</strong> runs on the Pi and opens in any browser on
 the same network, at the address of the Pi followed by
-<code>:1880</code>, for example <code>http://192.168.1.20:1880</code>.
-Each service on a computer listens on its own “door”, the
+<code>:1880</code>, for example <code>http://0X0:1880</code>. Each
+service on a computer listens on its own “door”, the
 <strong>port</strong>: web pages usually use port 80, Node-RED uses
 1880, and the Mosquitto broker uses 1883.</p>
 <p>In Node-RED you do not write a program line by line: you <strong>drag
@@ -4579,7 +4573,7 @@ greys out the stations that are offline.</p>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution1" aria-expanded="false" aria-controls="collapseSolution1">
   <h4 class="accordion-header" id="headingSolution1"> Show me the solution </h4>
 </button>
-<div id="collapseSolution1" class="accordion-collapse collapse" aria-labelledby="headingSolution1" data-bs-parent="#accordionSolution1">
+<div id="collapseSolution1" class="accordion-collapse collapse" data-bs-parent="#accordionSolution1" aria-labelledby="headingSolution1">
 <div class="accordion-body">
 <p><code>mqtt in</code> (<code>farm/field/+</code>, parsed JSON) →
 <code>switch</code> node that lets through only your topic,
@@ -4635,8 +4629,8 @@ and to <code>farm/fan</code> (the shared fan starts);</li>
 room?</p>
 <p>The shared fan sits on the relay of one station. To switch a
 <strong>bigger device</strong>, such as a real fan, a heater or a pump,
-a certified <strong>smart plug</strong> with MQTT can listen instead:
-nobody touches mains voltage. Its topic is different from
+a <strong>smart plug</strong> with MQTT can listen instead: nobody
+touches mains voltage. Its topic is different from
 <code>farm/fan</code>, so Node-RED translates: one <code>mqtt in</code>,
 one <code>change</code>, one <code>mqtt out</code>.</p>
 <p>What happens when the temperature hovers around 28 °C? How would you
@@ -4650,7 +4644,7 @@ being flooded with the same <code>ON</code> every 30 seconds?</p>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution2" aria-expanded="false" aria-controls="collapseSolution2">
   <h4 class="accordion-header" id="headingSolution2"> Show me the solution </h4>
 </button>
-<div id="collapseSolution2" class="accordion-collapse collapse" aria-labelledby="headingSolution2" data-bs-parent="#accordionSolution2">
+<div id="collapseSolution2" class="accordion-collapse collapse" data-bs-parent="#accordionSolution2" aria-labelledby="headingSolution2">
 <div class="accordion-body">
 <p>A <code>switch</code> node with two rules sends the message along one
 of two wires: one to a <code>change</code> node that sets the payload to
@@ -4711,8 +4705,8 @@ fields that are offline.</p>
 <p>“It’s too hot, so I switch on my fan”: a single microcontroller can
 do that alone, with no server. So why bother?</p>
 <ul>
-<li>The thresholds now live in <strong>one place</strong>, the single
-source of truth. What is easier to change: one flow, or twenty
+<li>The thresholds now live in <strong>one place</strong>, the “single
+source of truth”. What is easier to change: one flow, or twenty
 sketches?</li>
 <li>What happens to the farm when the Pi is switched off? Is a central
 server also a single point of failure? What would you keep on the
@@ -4754,14 +4748,15 @@ the real reason for a layer above the microcontrollers.</p>
 <div id="a-real-database" class="callout-inner">
 <h3 class="callout-title">A real database</h3>
 <div class="callout-content">
-<p>Our memory keeps only the latest reading of each field. A farm also
-wants the <strong>past</strong>: how warm was the greenhouse last night,
-how much light did the plants get this month? For that, every reading
-goes into a <strong>time-series database</strong>, made for values with
-a time stamp, such as <strong>InfluxDB</strong>, and
-<strong>Grafana</strong> draws the charts. DietPi installs both in a few
-clicks, and Node-RED writes to InfluxDB with one extra node. The alarm
-does not change: it still reacts to every new reading.</p>
+<p>In our current setup, our memory keeps only the latest reading of
+each field. A farm also wants the <strong>past</strong>: how warm was
+the greenhouse last night, how much light did the plants get this month?
+For that, every reading goes into a <strong>time-series
+database</strong>, made for values with a time stamp, such as
+<strong>InfluxDB</strong>, and <strong>Grafana</strong> draws the
+charts. DietPi installs both in a few clicks, and Node-RED writes to
+InfluxDB with one extra node. The alarm does not change: it still reacts
+to every new reading.</p>
 </div>
 </div>
 </div>
@@ -4783,7 +4778,7 @@ help, and an actuator acts.</p>
 <li>Test the forecast in your browser first. <strong>Open-Meteo</strong>
 is free for non-commercial use and needs no key:
 <code>https://api.open-meteo.com/v1/forecast?latitude=41.88&amp;longitude=12.49&amp;daily=precipitation_sum,et0_fao_evapotranspiration,temperature_2m_min&amp;timezone=auto</code>
-(change the latitude and longitude to your place).</li>
+(Try changing the latitude and longitude to a colder region)</li>
 <li>In Node-RED, an <code>inject</code> node fires once an hour, and an
 <code>http request</code> node calls the same address, with the output
 set to “a parsed JSON object”.</li>
@@ -4809,7 +4804,7 @@ reason.</li>
 <button class="accordion-button solution-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSolution3" aria-expanded="false" aria-controls="collapseSolution3">
   <h4 class="accordion-header" id="headingSolution3"> Show me the solution </h4>
 </button>
-<div id="collapseSolution3" class="accordion-collapse collapse" aria-labelledby="headingSolution3" data-bs-parent="#accordionSolution3">
+<div id="collapseSolution3" class="accordion-collapse collapse" data-bs-parent="#accordionSolution3" aria-labelledby="headingSolution3">
 <div class="accordion-body">
 <p><code>inject</code> (every hour) → <code>http request</code>
 (Open-Meteo, parsed JSON) → <code>change</code> node that saves the
@@ -4860,6 +4855,8 @@ AI in a later session.</p>
 <h3 class="callout-title">Exercise 4: your own flow (if time
 allows)</h3>
 <div class="callout-content">
+<p>Start with: Instructor presenting a multitude of different Node-RED
+flows applied to agriculture.</p>
 <p>Pick a problem from your own work, and design a flow for it.</p>
 <ol style="list-style-type: decimal">
 <li>On paper first: who is the <strong>client</strong>, who the
@@ -4959,11 +4956,6 @@ broker: <a href="https://mosquitto.org/" class="external-link">mosquitto.org</a>
 </li>
 <li>LoRa and LoRaWAN: <a href="https://www.thethingsnetwork.org/docs/lorawan/" class="external-link">The Things Network
 documentation</a>
-</li>
-<li>OpenWrt, open-source router software: <a href="https://openwrt.org/" class="external-link">openwrt.org</a>
-</li>
-<li>FAO Irrigation and Drainage Paper 56, <em>Crop
-evapotranspiration</em>: <a href="https://www.fao.org/3/X0490E/x0490e00.htm" class="external-link">online edition</a>
 </li>
 </ul>
 <div id="keypoints1" class="callout keypoints">
